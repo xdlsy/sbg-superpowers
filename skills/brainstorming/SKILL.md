@@ -26,10 +26,10 @@ You MUST create a task for each of these items and complete them in order:
 3. **Ask clarifying questions** — one at a time, understand purpose/constraints/success criteria
 4. **Propose 2-3 approaches** — with trade-offs and your recommendation
 5. **Present design** — in sections scaled to their complexity, get user approval after each section
-6. **Write design doc** — save to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md` and commit
+6. **Write design doc** — save to `docs/requirements/<IR-slug>/spec.md` and commit (see Long-Horizon Delivery)
 7. **Spec self-review** — quick inline check for placeholders, contradictions, ambiguity, scope (see below)
 8. **User reviews written spec** — ask user to review the spec file before proceeding
-9. **Transition to implementation** — invoke writing-plans skill to create implementation plan
+9. **Transition to implementation** — invoke writing-plans (single spec) or drive the layered Long-Horizon pipeline (multi-FuR)
 
 ## Process Flow
 
@@ -58,7 +58,7 @@ digraph brainstorming {
 }
 ```
 
-**The terminal state is invoking writing-plans.** Do NOT invoke frontend-design, mcp-builder, or any other implementation skill. The ONLY skill you invoke after brainstorming is writing-plans.
+**The terminal state is invoking writing-plans** (single spec) **or driving the layered Long-Horizon pipeline** (multi-FuR — see below). Do NOT invoke frontend-design, mcp-builder, or other unrelated implementation skills.
 
 ## The Process
 
@@ -66,7 +66,7 @@ digraph brainstorming {
 
 - Check out the current project state first (files, docs, recent commits)
 - Before asking detailed questions, assess scope: if the request describes multiple independent subsystems (e.g., "build a platform with chat, file storage, billing, and analytics"), flag this immediately. Don't spend questions refining details of a project that needs to be decomposed first.
-- If the project is too large for a single spec, help the user decompose into sub-projects: what are the independent pieces, how do they relate, what order should they be built? Then brainstorm the first sub-project through the normal design flow. Each sub-project gets its own spec → plan → implementation cycle.
+- If the project is too large for a single spec, decompose it into **all** sub-projects up front (the **FuRs** — functional phases): what are the independent pieces, how do they relate, what order should they be built? Then drive them layer-by-layer per **Long-Horizon Delivery** below — do **not** brainstorm only the first and drop the rest.
 - For appropriately-scoped projects, ask questions one at a time to refine the idea
 - Prefer multiple choice questions when possible, but open-ended is fine too
 - Only one question per message - if a topic needs more exploration, break it into multiple questions
@@ -99,11 +99,24 @@ digraph brainstorming {
 - Where existing code has problems that affect the work (e.g., a file that's grown too large, unclear boundaries, tangled responsibilities), include targeted improvements as part of the design - the way a good developer improves code they're working in.
 - Don't propose unrelated refactoring. Stay focused on what serves the current goal.
 
+## Long-Horizon Delivery (multi-FuR requirements)
+
+When a requirement is too large for a single spec, it decomposes into multiple **FuRs** (functional phases). Persist the **full** FuR list as a durable asset and drive it **layer-by-layer**, so progress survives across sessions. Schema and layout live in `docs/requirements-format.md`.
+
+- **House** the IR under `docs/requirements/<IR-slug>/` — `spec.md` plus one directory per FuR.
+- **Drive breadth-first** — finish each layer across ALL FuRs before starting the next:
+  1. **Design all** — brainstorm each FuR (scoped) → `<FuR>/design.md`.
+  2. **Plan all** — `sbg-superpowers:writing-plans` per FuR → `<FuR>/plan.md`.
+  3. **Execute** — `sbg-superpowers:subagent-driven-development` per FuR, **serial** (never parallel).
+- **Persist progress** after each layer and each FuR: update the YAML block at the bottom of `spec.md` and `docs/requirements/INDEX.md`. Conversation memory does not survive compaction — this file is the only durable record.
+- **Resume** in a new session with `sbg-superpowers:resuming-work`, which reads the YAML and picks up at the next pending layer/FuR. Brainstorming does not handle resume itself.
+- **Single-FuR IR** (no decomposition): the design merges into `spec.md` (no separate `design.md`); `plan.md` is still produced.
+
 ## After the Design
 
 **Documentation:**
 
-- Write the validated design (spec) to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
+- Write the validated design (spec) to `docs/requirements/<IR-slug>/spec.md` (the IR's requirements asset; multi-FuR IRs add per-FuR dirs — see `docs/requirements-format.md`)
   - (User preferences for spec location override this default)
 - Use elements-of-style:writing-clearly-and-concisely skill if available
 - Commit the design document to git
@@ -127,8 +140,9 @@ Wait for the user's response. If they request changes, make them and re-run the 
 
 **Implementation:**
 
-- Invoke the writing-plans skill to create a detailed implementation plan
-- Do NOT invoke any other skill. writing-plans is the next step.
+- Single spec: invoke the writing-plans skill to create a detailed implementation plan.
+- Multi-FuR IR: follow **Long-Horizon Delivery** (design all → plan all → execute, layer-by-layer).
+- Do NOT invoke unrelated implementation skills (frontend-design, mcp-builder, etc.).
 
 ## Key Principles
 
